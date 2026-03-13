@@ -1,0 +1,6 @@
+
+    path('api/department/', DepartmentListView.as_view(), name='department-list'),
+    path('api/department/detail/<str:department_code>/', DepartmentDetailView.as_view(), name='department-detail'),
+    path('api/department/create/', DepartmentCreateView.as_view(), name='department-create'),
+    path('api/department/update/<str:department_code>/', DepartmentUpdateView.as_view(), name='department-update'),
+    path('api/department/delete/<str:department_code>/', DepartmentDeleteView.as_view(), name='department-delete'),

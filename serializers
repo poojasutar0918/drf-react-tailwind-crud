@@ -1,0 +1,26 @@
+
+class DepartmentSerializer(serializers.ModelSerializer):  
+    class Meta:
+        model = Department
+        fields = "__all__"
+        # Ensure the frontend doesn't try to overwrite the auto-gen logic
+        read_only_fields = ['department_code', 'createdon', 'createdby', 'updatedon', 'updatedby']
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            last_dept = Department.objects.select_for_update().order_by('department_code').last()
+            
+            if not last_dept or not last_dept.department_code:
+                new_num = 1
+            else:
+                try:
+                    # Extracts number from 'DEPT000001' -> 1, then increments
+                    last_id_numeric = last_dept.department_code.replace("DEPT", "")
+                    new_num = int(last_id_numeric) + 1
+                except (ValueError, TypeError):
+                    new_num = 1
+            
+            # Formats to DEPT + 6 digits (e.g., DEPT000001)
+            validated_data['department_code'] = f"DEPT{new_num:06d}"
+            
+            return super().create(validated_data)
